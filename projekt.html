@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kedvenceim</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #f0d080;
+      --dark: #0d0d0d;
+      --dark2: #1a1a1a;
+      --dark3: #252525;
+      --text: #e8e0d0;
+      --muted: #9a9080;
+      --accent-film: #b33a3a;
+      --accent-serial: #2a6496;
+      --border: rgba(201,168,76,0.3);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--dark);
+      color: var(--text);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+    }
+    header {
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: linear-gradient(180deg, #0d0d0d 0%, #1a1208 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .tab-nav {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      background: var(--dark2);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .tab-btn {
+      padding: 18px 40px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.3s, box-shadow 0.3s, background 0.3s;
+      position: relative;
+    }
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: transparent;
+      transition: background 0.3s;
+    }
+    .tab-btn[data-tab="film"].active,
+    .tab-btn[data-tab="film"]:hover {
+      color: var(--accent-film);
+      background: rgba(179,58,58,0.07);
+    }
+    .tab-btn[data-tab="film"].active::after { background: var(--accent-film); }
+    .tab-btn[data-tab="serial"].active,
+    .tab-btn[data-tab="serial"]:hover {
+      color: var(--accent-serial);
+      background: rgba(42,100,150,0.07);
+    }
+    .tab-btn[data-tab="serial"].active::after { background: var(--accent-serial); }
+    .tab-content { display: none; animation: fadeIn 0.4s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero {
+      position: relative;
+      padding: 70px 20px 50px;
+      text-align: center;
+      overflow: hidden;
+    }
+    #film .hero {
+      background: radial-gradient(ellipse at center, #2a0a0a 0%, #0d0d0d 70%);
+    }
+    #serial .hero {
+      background: radial-gradient(ellipse at center, #071825 0%, #0d0d0d 70%);
+    }
+    .hero-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    #film .hero-label { color: var(--accent-film); }
+    #serial .hero-label { color: var(--accent-serial); }
+    .hero h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .hero-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+    .section {
+      margin-top: 56px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--gold);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.03em;
+    }
+    .love-box {
+      background: var(--dark3);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      padding: 24px 28px;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--text);
+      font-style: italic;
+    }
+    .love-box .placeholder {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+    .trailer-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .trailer-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+    .synopsis p {
+      margin-bottom: 14px;
+      font-size: 1rem;
+      color: #cfc8b8;
+    }
+    .movie-title {
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+    .actor {
+      font-style: italic;
+      color: var(--text);
+    }
+    a {
+      color: var(--gold);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(201,168,76,0.35);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    a:hover {
+      color: var(--gold-light);
+      border-bottom-color: var(--gold-light);
+    }
+    .cast-list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .cast-list li {
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.88rem;
+    }
+    .cast-list li em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+    .season-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+    .season-table thead tr {
+      background: var(--dark3);
+      border-bottom: 2px solid var(--accent-serial);
+    }
+    .season-table th {
+      padding: 12px 16px;
+      text-align: left;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+    .season-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: var(--text);
+    }
+    .season-table tbody tr:hover {
+      background: rgba(42,100,150,0.12);
+    }
+    .season-table .imdb-score {
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .season-table .stars {
+      color: #f5c518;
+      font-size: 0.85rem;
+    }
+    .poster-section {
+      margin-top: 56px;
+    }
+    .poster-frame {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .poster-frame img {
+      width: 100%;
+      display: block;
+    }
+    .poster-caption {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+    }
+    @media (max-width: 600px) {
+      .tab-btn { padding: 14px 20px; font-size: 0.75rem; }
+      .hero h2 { font-size: 2.2rem; }
+      .season-table th, .season-table td { padding: 8px 10px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>A kedvenceim</h1>
+  <p>Film &amp; Sorozat</p>
+</header>
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" data-tab="film" role="tab" aria-selected="true" onclick="switchTab('film')">
+    🎬 A kedvenc filmem
+  </button>
+  <button class="tab-btn" data-tab="serial" role="tab" aria-selected="false" onclick="switchTab('serial')">
+    📺 Kedvenc sorozatom
+  </button>
+</nav>
+<div id="film" class="tab-content active">
+  <div class="hero">
+    <p class="hero-label">Kedvenc filmem</p>
+    <h2><strong class="movie-title">Ponyvaregény</strong></h2>
+    <p class="hero-meta">Pulp Fiction · 1994 · Quentin Tarantino</p>
+  </div>
+  <div class="container">
+    <section class="section">
+      <h3 class="section-title">Miért szeretem?</h3>
+      <div class="love-box">
+        <p class="placeholder">
+          Ez a film Quentin Tarantino egyik siker filmje, és nekem maga Tarantino is nagyon szimpatikus, de ez a film valami elképesztően jól sikerült.
+          Teljes mértékben elragadott a valóságból ez a gengszterekről szóló film. Nagyon élveztem mindegyik fejezetét, mert úgy van bemutatva a film, mintha egy regényt olvasnál.
+        </p>
+      </div>
+    </section>
+    <section class="section poster-section">
+      <h3 class="section-title">Borítókép</h3>
+      <div class="poster-frame">
+        <img
+          src="filmborito.jpg"
+          alt="Ponyvaregény filmplakát"
+        />
+      </div>
+      <p class="poster-caption">Ponyvaregény (Pulp Fiction) · 1994</p>
+    </section>
+    <section class="section synopsis">
+      <h3 class="section-title">Miről szól?</h3>
+      <p>
+        A <strong class="movie-title">Ponyvaregény</strong> (<a href="https://www.imdb.com/title/tt0110912/" target="_blank" rel="noopener">IMDb ★ 8.9</a>)
+        Quentin Tarantino 1994-es kultuszfilmje, amely három egymásba fonódó, nemlineárisan elbeszélt történetet mutat be az Los Angeles-i alvilágból.
+      </p>
+      <p>
+        Az első szálban két bérgyilkos,
+        <em class="actor">Vincent Vega</em> (<em class="actor">John Travolta</em>) és
+        <em class="actor">Jules Winnfield</em> (<em class="actor">Samuel L. Jackson</em>)
+        végez megbízatásokat főnökük, <em class="actor">Marsellus Wallace</em> (<em class="actor">Ving Rhames</em>) számára.
+        Vincent eközben kénytelen szórakoztatni Wallace feleségét,
+        <em class="actor">Miát</em> (<em class="actor">Uma Thurman</em>), ami váratlan fordulatot vesz.
+      </p>
+      <p>
+        A második szálban egy bokszmérkőzésen elvert fogadást hanyagoló bokszoló,
+        <em class="actor">Butch Coolidge</em> (<em class="actor">Bruce Willis</em>)
+        próbál kimerni a tűzből, miközben régi aranyórájának visszaszerzésére indul.
+      </p>
+      <p>
+        A film <a href="https://en.wikipedia.org/wiki/Pulp_Fiction" target="_blank" rel="noopener">Arany Pálmát</a>
+        nyert Cannes-ban, és azóta a mozgókép-történet egyik legbefolyásosabb alkotásaként tartják számon.
+        Tarantino egyedi stílusa – a harsány párbeszédek, a popkultúra-utalások és a feszített,
+        mégis humoros hangnem – meghatározó hatással volt az egész filmgyártásra.
+      </p>
+    </section>
+    <section class="section">
+      <h3 class="section-title">Főbb szereplők</h3>
+      <ul class="cast-list">
+        <li><em class="actor">John Travolta</em> – Vincent Vega</li>
+        <li><em class="actor">Samuel L. Jackson</em> – Jules Winnfield</li>
+        <li><em class="actor">Uma Thurman</em> – Mia Wallace</li>
+        <li><em class="actor">Bruce Willis</em> – Butch Coolidge</li>
+        <li><em class="actor">Harvey Keitel</em> – Winston Wolfe</li>
+        <li><em class="actor">Tim Roth</em> – Tökmag</li>
+        <li><em class="actor">Amanda Plummer</em> – Nyúl</li>
+        <li><em class="actor">Ving Rhames</em> – Marsellus Wallace</li>
+      </ul>
+    </section>
+    <section class="section">
+      <div class="poster-frame">
+        <img src="filmkep.jpg" alt="Saját kép" style="width:100%; display:block;" />
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div id="serial" class="tab-content">
+  <div class="hero">
+    <p class="hero-label">Kedvenc sorozatom</p>
+    <h2><strong class="movie-title">A Mentalista</strong></h2>
+    <p class="hero-meta">The Mentalist · 2008–2015 · CBS · 7 évad</p>
+  </div>
+  <div class="container">
+    <section class="section">
+      <h3 class="section-title">Miért szeretem?</h3>
+      <div class="love-box">
+        <p class="placeholder">
+          Ezt a sorozatot azért szeretem, mert nagyon érdekel a Pszichológia, és a főszereplő életfelfogása. Tudok hasonulni Patrick Jane karakteréhez.
+          Bármilyen bűntény van, bármiről legyen szó, ő mindig legalább egy lépéssel közelebb van ahhoz, hogy elkapják az aktuális rész gyilkosát.
+          Már mint egy őrült, úgy kergeti Red John-t, hisz a családjával ő végzett, de minden ígéretét betartotta Patrick, amit a legelső részben már megigért.
+        </p>
+      </div>
+    </section>
+    <section class="section poster-section">
+      <h3 class="section-title">Borítókép</h3>
+      <div class="poster-frame">
+        <img
+          src="sorozatborito.jpg"
+          alt="A Mentalista sorozatplakát"
+        />
+      </div>
+      <p class="poster-caption">A Mentalista (The Mentalist) · 2008–2015</p>
+    </section>
+    <section class="section synopsis">
+      <h3 class="section-title">Miről szól?</h3>
+      <p>
+        <strong class="movie-title">A Mentalista</strong>
+        (<a href="https://www.imdb.com/title/tt1196946/" target="_blank" rel="noopener">IMDb ★ 8.1</a>)
+        Bruno Heller alkotása, amely 2008-tól 2015-ig futott a CBS csatornán, összesen hét évadot megérve.
+      </p>
+      <p>
+        A sorozat főhőse <em class="actor">Patrick Jane</em> (<em class="actor">Simon Baker</em>),
+        egykori televíziós médium, aki beismeri, hogy korábban megtévesztette a közönséget.
+        Tragédiája az, hogy önteltsége miatt a sorozatgyilkos <em>Red John</em> megölte feleségét és kislányát.
+        Bűntudattól vezérelve Jane ezután a Californiai Nyomozóiroda
+        (<a href="https://en.wikipedia.org/wiki/The_Mentalist" target="_blank" rel="noopener">CBI</a>)
+        konzultánsaként dolgozik, ahol kivételes megfigyelőképességével segíti a nyomozókat.
+      </p>
+      <p>
+        Oldalán áll <em class="actor">Teresa Lisbon</em> ügynök (<em class="actor">Robin Tunney</em>),
+        a csapat vezető nyomozója, valamint kollégái:
+        <em class="actor">Wayne Rigsby</em> (<em class="actor">Owain Yeoman</em>),
+        <em class="actor">Grace Van Pelt</em> (<em class="actor">Amanda Righetti</em>) és
+        <em class="actor">Kimball Cho</em> (<em class="actor">Tim Kang</em>).
+        A sorozat végig húzódó szálát a Red John titokzatos személyazonosságának feltárása adja.
+      </p>
+    </section>
+    <section class="section">
+      <h3 class="section-title">Főbb szereplők</h3>
+      <ul class="cast-list">
+        <li><em class="actor">Simon Baker</em> – Patrick Jane</li>
+        <li><em class="actor">Robin Tunney</em> – Teresa Lisbon</li>
+        <li><em class="actor">Tim Kang</em> – Kimball Cho</li>
+        <li><em class="actor">Owain Yeoman</em> – Wayne Rigsby</li>
+        <li><em class="actor">Amanda Righetti</em> – Grace Van Pelt</li>
+      </ul>
+    </section>
+    <section class="section">
+      <h3 class="section-title">Évadok – epizódok &amp; IMDb-értékelések</h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">
+        Az IMDb-pont az egyes évadok átlagos epizódértékelése (10-es skálán).
+      </p>
+      <table class="season-table">
+        <thead>
+          <tr>
+            <th>Évad</th>
+            <th>Epizódok száma</th>
+            <th>Évad átlag IMDb</th>
+            <th>Megjegyzés</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. évad</td>
+            <td>23 rész</td>
+            <td><span class="imdb-score">8.2</span> <span class="stars">★</span></td>
+            <td>Red John rejtely indul</td>
+          </tr>
+          <tr>
+            <td>2. évad</td>
+            <td>23 rész</td>
+            <td><span class="imdb-score">8.3</span> <span class="stars">★</span></td>
+            <td>Mélyebb karakterépítés</td>
+          </tr>
+          <tr>
+            <td>3. évad</td>
+            <td>24 rész</td>
+            <td><span class="imdb-score">8.4</span> <span class="stars">★</span></td>
+            <td>Sorozat csúcspontja</td>
+          </tr>
+          <tr>
+            <td>4. évad</td>
+            <td>24 rész</td>
+            <td><span class="imdb-score">8.3</span> <span class="stars">★</span></td>
+            <td>Red John közeledik</td>
+          </tr>
+          <tr>
+            <td>5. évad</td>
+            <td>22 rész</td>
+            <td><span class="imdb-score">8.4</span> <span class="stars">★</span></td>
+            <td>Feszültség csúcsán</td>
+          </tr>
+          <tr>
+            <td>6. évad</td>
+            <td>22 rész</td>
+            <td><span class="imdb-score">8.2</span> <span class="stars">★</span></td>
+            <td>Red John leleplezése</td>
+          </tr>
+          <tr>
+            <td>7. évad</td>
+            <td>13 rész</td>
+            <td><span class="imdb-score">8.1</span> <span class="stars">★</span></td>
+            <td>Záró évad – FBI-os korszak</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="section">
+      <div class="poster-frame">
+        <img src="sorozatkep.jpg" alt="Saját kép" style="width:100%; display:block;" />
+      </div>
+    </section>
+  </div>
+</div>
+<footer>
+  <p>Kedvenc filmem &amp; sorozatom &nbsp;|&nbsp; Saját oldalam</p>
+</footer>
+<script>
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.remove('active');
+      btn.setAttribute('aria-selected', 'false');
+    });
+    const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+    activeBtn.classList.add('active');
+    activeBtn.setAttribute('aria-selected', 'true');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
